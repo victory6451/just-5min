@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>딱 5분 · 미루기 탈출 실행기 | Just 5 Min</title>
+<meta name="description" content="막막한 일을 5분짜리 첫 걸음 3단계(1분+2분+2분)로 쪼개고, 5분 타이머로 바로 시작하는 무료 웹앱. 로그인 없이 지금 바로.">
+<meta property="og:title" content="딱 5분 · 미루기 탈출 실행기">
+<meta property="og:description" content="일단 5분만. 막막한 일을 1분+2분+2분으로 쪼개 주고, 5분 타이머로 실행까지 붙여 줍니다.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FFF7EE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FF6B4A'/%3E%3Ccircle cx='32' cy='34' r='16' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M32 24v10l7 5' stroke='white' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#FFF7EE; --bg2:#FFEFE0;
+    --ink:#3B2A20; --ink2:#5A4436; --muted:#8E7663; --line:#F0DFCF;
+    --coral:#FF6B4A; --coral-d:#E8532F; --orange:#FF9F1C; --butter:#FFD166;
+    --card:#FFFFFF; --shadow:0 14px 34px rgba(120,72,40,.10), 0 2px 6px rgba(120,72,40,.05);
+    --radius:26px;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",Segoe UI,Roboto,sans-serif;
+    color:var(--ink); line-height:1.5; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(700px 420px at 0% -5%, #FFE8D2 0%, rgba(255,232,210,0) 62%),
+      radial-gradient(680px 420px at 100% 2%, #FFF1C9 0%, rgba(255,241,201,0) 58%),
+      radial-gradient(600px 400px at 50% 108%, #FFE3DA 0%, rgba(255,227,218,0) 60%),
+      var(--bg);
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:radial-gradient(rgba(255,107,74,.07) 1.2px, transparent 1.2px);
+    background-size:30px 30px;
+    mask-image:linear-gradient(to bottom, rgba(0,0,0,.5), transparent 55%);
+    -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.5), transparent 55%);
+  }
+  .wrap{position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:20px 20px 70px}
+  @media(max-width:640px){ .wrap{padding:14px 14px 60px} }
+
+  /* top */
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 2px 18px}
+  .brand{display:flex; align-items:center; gap:10px}
+  .logo{width:40px; height:40px; border-radius:14px; display:grid; place-items:center; background:linear-gradient(150deg,var(--coral),var(--orange)); box-shadow:0 8px 18px rgba(255,107,74,.32); flex:0 0 auto}
+  .logo svg{width:23px; height:23px}
+  .brand b{font-size:15.5px; letter-spacing:-.02em; display:block; line-height:1.15}
+  .brand span{font-size:11.5px; color:var(--muted)}
+  .topRight{display:flex; align-items:center; gap:8px}
+  .streak{
+    display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line); border-radius:999px;
+    padding:7px 12px; font-size:12px; font-weight:750; color:var(--ink2); box-shadow:0 2px 8px rgba(120,72,40,.06);
+  }
+  .streak b{color:var(--coral-d); font-variant-numeric:tabular-nums}
+  .streak > span{white-space:nowrap; display:inline}
+  .lang{display:inline-flex; background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px; box-shadow:0 2px 8px rgba(120,72,40,.06)}
+  .lang button{border:0; background:transparent; font:inherit; font-size:12.5px; font-weight:800; color:var(--muted); padding:6px 12px; border-radius:999px; cursor:pointer; letter-spacing:.03em; transition:.18s}
+  .lang button.active{background:var(--ink); color:#fff}
+  .lang button:focus-visible{outline:2px solid var(--coral); outline-offset:2px}
+
+  /* hero */
+  .hero{text-align:center; padding:18px 0 26px; position:relative}
+  .hero .kicker{display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:800; color:var(--coral-d); background:rgba(255,107,74,.09); border:1px solid rgba(255,107,74,.18); padding:6px 13px; border-radius:999px; margin:0 0 14px}
+  .hero .kicker i{width:6px; height:6px; border-radius:50%; background:var(--orange); box-shadow:0 0 0 4px rgba(255,159,28,.18)}
+  h1{font-size:clamp(34px,6.2vw,58px); line-height:1.08; letter-spacing:-.05em; margin:0 0 12px; font-weight:900}
+  h1 em{font-style:normal; color:var(--coral); position:relative; white-space:nowrap; isolation:isolate}
+  h1 em::after{content:""; position:absolute; left:-2%; right:-2%; bottom:6px; height:9px; border-radius:5px; background:rgba(255,209,102,.6); z-index:-1}
+  .hero p{margin:0 auto; max-width:30em; color:var(--ink2); font-size:clamp(14px,1.7vw,16px); letter-spacing:-.01em}
+  .hero p b{color:var(--ink)}
+
+  /* cards */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px}
+  @media(max-width:640px){ .card{padding:18px; border-radius:21px} }
+
+  /* input card */
+  .inputCard{max-width:880px; margin:0 auto}
+  .inputCard .qlabel{font-size:12.5px; font-weight:800; color:var(--muted); margin:0 0 9px; letter-spacing:-.01em}
+  .taskRow{display:flex; gap:9px}
+  .taskRow input{
+    flex:1 1 0; min-width:0; font:inherit; font-size:16px; font-weight:650; color:var(--ink);
+    border:1.6px solid var(--line); background:#FFFDFB; border-radius:15px; padding:14px 16px; outline:none; transition:.16s;
+  }
+  .taskRow input::placeholder{color:#BBA898; font-weight:500}
+  .taskRow input:focus{border-color:var(--coral); box-shadow:0 0 0 4px rgba(255,107,74,.12); background:#fff}
+  .taskRow.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .btn{
+    font:inherit; font-weight:800; border:0; cursor:pointer; border-radius:15px; padding:14px 20px; font-size:14.5px;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px; transition:transform .14s, box-shadow .16s, background .16s;
+    white-space:nowrap;
+  }
+  .btn:active{transform:scale(.975)}
+  .btn:focus-visible{outline:2px solid var(--coral); outline-offset:2px}
+  .btn.primary{background:linear-gradient(140deg,var(--coral),#FF8A3D); color:#fff; box-shadow:0 8px 20px rgba(255,107,74,.32)}
+  .btn.primary:hover{box-shadow:0 12px 26px rgba(255,107,74,.4); transform:translateY(-1px)}
+  .btn.ghost{background:#FFF3EA; color:var(--coral-d); border:1px solid #FFDDC9}
+  .btn.ghost:hover{background:#FFECDF}
+  .btn.mini{padding:10px 14px; font-size:13px; border-radius:12px}
+  .btn svg{width:16px; height:16px}
+
+  .presetWrap{margin-top:16px}
+  .presetWrap .plabel{font-size:11.5px; color:var(--muted); font-weight:700; margin:0 0 8px}
+  .presets{display:flex; flex-wrap:wrap; gap:7px}
+  .chip{
+    border:1.4px solid var(--line); background:#FFFDFB; border-radius:999px; padding:8px 13px; font:inherit; font-size:12.5px;
+    font-weight:650; color:var(--ink2); cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:.15s;
+  }
+  .chip:hover{border-color:#FFC7AE; background:#FFF7F1; transform:translateY(-1px)}
+  .chip:active{transform:translateY(0)}
+  .chip:focus-visible{outline:2px solid var(--coral); outline-offset:2px}
+  .chip .e{font-size:14px; line-height:1}
+
+  /* work area */
+  .work{display:none; margin:20px auto 0; max-width:880px; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:18px; align-items:start}
+  .work.show{display:grid; animation:rise .45s cubic-bezier(.22,1,.36,1)}
+  @keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:translateY(0)}}
+  @media(max-width:900px){ .work{grid-template-columns:minmax(0,1fr)} }
+
+  .stepsHead{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:4px}
+  .stepsHead h2{margin:0; font-size:17px; letter-spacing:-.03em; line-height:1.3; word-break:keep-all}
+  .stepsHead .sub{font-size:11.5px; color:var(--muted); margin:3px 0 0}
+  .stepsHead .total{font-size:12px; font-weight:800; color:var(--coral-d); background:#FFF1E8; border-radius:999px; padding:5px 11px; white-space:nowrap; font-variant-numeric:tabular-nums}
+
+  .steps{list-style:none; margin:16px 0 0; padding:0; display:flex; flex-direction:column; gap:9px; counter-reset:s}
+  .stepsTip{margin:12px 2px 0; font-size:10.5px; color:#A6907F; letter-spacing:-.01em; display:flex; gap:6px; align-items:flex-start; line-height:1.45}
+  .stepsTip span{flex:0 0 auto}
+  .step{
+    display:flex; align-items:flex-start; gap:12px; padding:14px 14px; border:1.5px solid var(--line); border-radius:16px;
+    background:#FFFDFB; transition:border-color .2s, background .2s, transform .2s, box-shadow .2s; position:relative;
+  }
+  .step .no{
+    flex:0 0 auto; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:12.5px; font-weight:850;
+    background:#FFF0E4; color:var(--coral-d); border:1px solid #FFD9C3;
+  }
+  .step .body{flex:1; min-width:0}
+  .step .txt{font-size:13.8px; font-weight:650; letter-spacing:-.015em; line-height:1.45; word-break:keep-all; transition:color .2s}
+  .step .dur{display:inline-block; font-size:10.5px; font-weight:800; color:var(--muted); background:#F7EDE3; border-radius:6px; padding:2px 6px; margin-top:5px; letter-spacing:.02em}
+  .step .check{
+    flex:0 0 auto; width:26px; height:26px; border-radius:9px; border:2px solid #E5CDB9; background:#fff; cursor:pointer;
+    display:grid; place-items:center; transition:.16s; margin-top:2px; padding:0;
+  }
+  .step .check svg{width:14px; height:14px; opacity:0; transform:scale(.5); transition:.18s}
+  .step .check:focus-visible{outline:2px solid var(--coral); outline-offset:2px}
+  .step.done{border-color:#C7EBD8; background:#F6FDF9}
+  .step.done .no{background:#DFF7EA; color:#12835A; border-color:#BCEAD3}
+  .step.done .txt{color:#6E8879; text-decoration:line-through; text-decoration-color:#A9D6BE; text-decoration-thickness:1.5px}
+  .step.done .check{background:#2FB37C; border-color:#2FB37C}
+  .step.done .check svg{opacity:1; transform:scale(1)}
+  .step.current{border-color:#FFC0A6; box-shadow:0 6px 18px rgba(255,107,74,.12); background:#FFFBF7}
+  .step.current .no{background:var(--coral); color:#fff; border-color:var(--coral); animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,74,.35)}50%{box-shadow:0 0 0 6px rgba(255,107,74,0)}}
+
+  /* timer */
+  .timerCard{text-align:center}
+  .timerCard .tlabel{font-size:11.5px; font-weight:800; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin:0 0 6px}
+  .ringWrap{position:relative; width:min(268px,72vw); margin:2px auto 6px}
+  .ring{display:block; width:100%; height:auto; transform:rotate(0deg)}
+  .ringTrack{fill:none; stroke:#F8E8DA; stroke-width:16}
+  .ringProg{fill:none; stroke:url(#grad); stroke-width:16; stroke-linecap:round; transition:stroke-dashoffset .3s linear}
+  .ringTick{stroke:#E9D2BE; stroke-width:2.5; stroke-linecap:round}
+  .ringCenter{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none}
+  .time{font-size:clamp(40px,10vw,52px); font-weight:900; letter-spacing:-.05em; font-variant-numeric:tabular-nums; line-height:1; color:var(--ink)}
+  .time.finished{color:#12835A}
+  .nowStep{font-size:11.5px; color:var(--muted); margin-top:8px; max-width:78%; line-height:1.35; letter-spacing:-.01em}
+  .nowStep b{display:block; font-size:11px; font-weight:800; color:var(--coral-d); letter-spacing:.08em; margin-bottom:2px}
+
+  .controls{display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap}
+  .controls .btn.primary{min-width:132px}
+  .soundRow{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:14px}
+  .soundBtn{
+    border:1.4px solid var(--line); background:#FFFDFB; border-radius:999px; padding:7px 13px; font:inherit; font-size:11.5px;
+    font-weight:700; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:.16s;
+  }
+  .soundBtn[aria-checked="true"]{color:var(--coral-d); border-color:#FFD3BE; background:#FFF6EF}
+  .soundBtn:focus-visible{outline:2px solid var(--coral); outline-offset:2px}
+  .soundBtn .dot{width:7px; height:7px; border-radius:50%; background:#D9C7B7; transition:.16s}
+  .soundBtn[aria-checked="true"] .dot{background:#2FB37C; box-shadow:0 0 0 3px rgba(47,179,124,.16)}
+
+  /* stats */
+  .stats{margin:22px auto 0; max-width:1080px; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
+  .statCard{display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--line); border-radius:18px; padding:12px 18px; box-shadow:0 6px 16px rgba(120,72,40,.06)}
+  .statCard .big{font-size:24px; font-weight:900; letter-spacing:-.04em; color:var(--coral-d); font-variant-numeric:tabular-nums; line-height:1}
+  .statCard .lab{font-size:11px; color:var(--muted); line-height:1.3; text-align:left}
+  .privacyNote{font-size:10.5px; color:#A6907F; text-align:center; margin-top:10px}
+
+  /* celebration */
+  .celebrate{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:20px}
+  .celebrate.show{display:flex}
+  .celebrate .backdrop{position:absolute; inset:0; background:rgba(59,42,32,.42); backdrop-filter:blur(6px); animation:fade .3s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .celebrate .box{
+    position:relative; background:#FFFEFA; border-radius:28px; padding:30px 26px 24px; max-width:360px; width:100%; text-align:center;
+    box-shadow:0 30px 70px rgba(59,42,32,.3); animation:pop .45s cubic-bezier(.2,1.4,.4,1); border:1px solid #FFE7D6;
+  }
+  @keyframes pop{0%{transform:scale(.82) translateY(14px); opacity:0}100%{transform:scale(1) translateY(0); opacity:1}}
+  .celebrate .emoji{font-size:52px; line-height:1; margin-bottom:6px; display:block; animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+  .celebrate h3{margin:0 0 6px; font-size:24px; letter-spacing:-.04em; font-weight:900}
+  .celebrate p{margin:0 0 16px; font-size:13px; color:var(--muted); line-height:1.55; word-break:keep-all}
+  .celebrate p b{color:var(--coral-d)}
+  .celebrate .btn{width:100%}
+  .celebrate .btn + .btn{margin-top:8px}
+  .confetti{position:fixed; inset:0; pointer-events:none; z-index:59; overflow:hidden}
+  .confetti i{position:absolute; top:-14px; width:9px; height:14px; border-radius:2px; animation:fall linear forwards}
+  @keyframes fall{
+    0%{transform:translate3d(0,-10vh,0) rotate(0); opacity:1}
+    100%{transform:translate3d(var(--dx,0),108vh,0) rotate(var(--rot,540deg)); opacity:.9}
+  }
+
+  footer{max-width:1080px; margin:0 auto; padding:30px 20px 10px; text-align:center; font-size:11px; color:#AE9A89; line-height:1.7}
+  body.locked{overflow:hidden}
+
+  @media(max-width:560px){
+    .topRight{gap:6px}
+    .brand span{display:none}
+    .streak{padding:6px 10px; font-size:11.5px; gap:4px}
+    .lang button{padding:6px 10px; font-size:12px}
+    .taskRow{flex-direction:column}
+    .taskRow .btn{width:100%}
+    .statCard{flex:1 1 40%; justify-content:center; padding:10px 12px}
+    .statCard .big{font-size:20px}
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" stroke="#fff" stroke-width="2.1"/><path d="M12 8.6V13l3 2.1" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/><path d="M9.4 2.6h5.2" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <b data-i18n="brand">딱 5분</b>
+        <span data-i18n="brandSub">미루기 탈출 실행기</span>
+      </div>
+    </div>
+    <div class="topRight">
+      <div class="streak" id="streakBadge" title="누적 5분 돌파">
+        <span aria-hidden="true">🔥</span>
+        <span><span data-i18n="streakLab">누적</span> <b id="streakCount">0</b><span data-i18n="streakUnit">회</span></span>
+      </div>
+      <div class="lang" role="group" aria-label="Language / 언어">
+        <button type="button" data-lang-btn="ko" class="active" aria-pressed="true">KO</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <p class="kicker"><i aria-hidden="true"></i><span data-i18n="kicker">로그인 없음 · 5분이면 끝</span></p>
+    <h1><span data-i18n="hero1">일단,</span> <em data-i18n="hero2">5분만.</em></h1>
+    <p data-i18n="heroSub">할 일이 막막할 때는 <b>첫 5분</b>이 제일 어렵습니다. 막막한 일을 <b>1분 + 2분 + 2분</b>으로 쪼개 드릴게요. 타이머만 누르면 시작됩니다.</p>
+  </section>
+
+  <section class="card inputCard">
+    <p class="qlabel" data-i18n="qLabel">지금 손대기 싫은 일이 뭐예요?</p>
+    <div class="taskRow" id="taskRow">
+      <input id="taskInput" type="text" autocomplete="off" maxlength="80" aria-label="Task" data-i18n-ph="taskPlaceholder">
+      <button type="button" class="btn primary" id="splitBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></svg>
+        <span data-i18n="splitBtn">5분으로 쪼개기</span>
+      </button>
+    </div>
+    <div class="presetWrap">
+      <p class="plabel" data-i18n="presetLabel">한 번 누르면 바로 시작</p>
+      <div class="presets" id="presets"></div>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="card stepsCard">
+      <div class="stepsHead">
+        <div style="min-width:0">
+          <h2 id="taskTitle">—</h2>
+          <p class="sub" data-i18n="stepsSub">1분 · 2분 · 2분, 이 순서대로만 하면 됩니다</p>
+        </div>
+        <span class="total" id="doneCount">0 / 3</span>
+      </div>
+      <ul class="steps" id="stepsList"></ul>
+      <p class="stepsTip"><span aria-hidden="true">⏱</span><span data-i18n="stepsTip">1분과 3분에 타이머가 알아서 체크해 줍니다. 직접 눌러도 돼요.</span></p>
+    </div>
+
+    <div class="card timerCard">
+      <p class="tlabel" data-i18n="timerLabel">5분 타이머</p>
+      <div class="ringWrap">
+        <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF6B4A"/>
+              <stop offset="55%" stop-color="#FF8A3D"/>
+              <stop offset="100%" stop-color="#FFC15C"/>
+            </linearGradient>
+          </defs>
+          <circle class="ringTrack" cx="120" cy="120" r="100"/>
+          <g id="ticks"></g>
+          <circle class="ringProg" id="ringProg" cx="120" cy="120" r="100" transform="rotate(-90 120 120)"/>
+        </svg>
+        <div class="ringCenter">
+          <div class="time" id="timeText">5:00</div>
+          <div class="nowStep" id="nowStep"><b data-i18n="nowLabel">지금 할 일</b><span id="nowText">시작을 누르면 타이머가 돌아갑니다</span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn primary" id="startBtn"><span id="startLabel" data-i18n="start">시작</span></button>
+        <button type="button" class="btn ghost mini" id="resetBtn" data-i18n="reset">리셋</button>
+      </div>
+      <div class="soundRow">
+        <button type="button" class="soundBtn" id="soundBtn" role="switch" aria-checked="true">
+          <span class="dot" aria-hidden="true"></span><span data-i18n="sound">완료 알림음</span>
+        </button>
+        <span style="font-size:10.5px;color:#A6907F" data-i18n="soundHint">단계마다 짧게 울려요</span>
+      </div>
+      <p id="srStatus" class="srOnly" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="statCard">
+      <span class="big" id="statCount">0</span>
+      <span class="lab" data-i18n="statCountLab">누적 5분 돌파</span>
+    </div>
+    <div class="statCard">
+      <span class="big" id="statMin">0</span>
+      <span class="lab" data-i18n="statMinLab">총 돌파 시간(분)</span>
+    </div>
+    <div class="statCard">
+      <span class="big" id="statToday">0</span>
+      <span class="lab" data-i18n="statTodayLab">오늘 돌파</span>
+    </div>
+  </section>
+  <p class="privacyNote" data-i18n="privacy">기록은 이 브라우저에만 저장됩니다. 서버로 보내지 않아요.</p>
+
+  <footer>
+    <span data-i18n="footer">선봄 AI 박람회 2026 출품작 · 5분만 하면 나머지는 알아서 굴러갑니다</span>
+  </footer>
+</div>
+
+<div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celTitle">
+  <div class="backdrop" id="celBackdrop"></div>
+  <div class="box">
+    <span class="emoji" aria-hidden="true">🎉</span>
+    <h3 id="celTitle" data-i18n="celTitle">5분 돌파!</h3>
+    <p id="celBody">오늘 <b>1번째</b> · 누적 <b>1번</b> — 미뤄 둔 일에 손을 댔습니다.</p>
+    <button type="button" class="btn primary" id="againBtn" data-i18n="again">한 번 더 (5분)</button>
+    <button type="button" class="btn ghost" id="closeBtn" data-i18n="close">닫기</button>
+  </div>
+</div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var TOTAL = 300;            /* 5 minutes */
+  var MARKS = [60, 180, 300]; /* 1 + 2 + 2 minutes */
+  var STORE_STATS = "j5.stats";
+  var STORE_SOUND = "j5.sound";
+  var STORE_LANG = "j5.lang";
+
+  /* ---------------- content ---------------- */
+  var PRESETS = [
+    {id:"clean", emoji:"🧹",
+     ko:"방 청소하기", en:"Clean my room",
+     koSteps:["바닥에 굴러다니는 것 5개만 줍기","책상 위 컵·휴지·영수증 한 구역만 치우기","쓰레기봉투 하나 묶어 문 앞에 두기"],
+     enSteps:["Pick up just 5 things off the floor","Clear one spot on the desk: cups, tissues, receipts","Tie up one trash bag and put it by the door"]},
+    {id:"blog", emoji:"✍️",
+     ko:"블로그 글 쓰기", en:"Write a blog post",
+     koSteps:["제목 1개와 소제목 3개만 메모장에 적기","첫 문단 3줄 쓰기 — 완벽하지 않아도 됨","사진 1장 골라 올릴 자리만 표시하기"],
+     enSteps:["Write one title and three subheads in a note","Draft the opening paragraph in three lines — imperfect is fine","Pick one photo and mark where it goes"]},
+    {id:"contest", emoji:"💡",
+     ko:"공모전 아이디어 내기", en:"Brainstorm a contest idea",
+     koSteps:["공고에서 핵심 키워드 3개 뽑기","키워드로 아이디어 5개 받아 적기 (판단 금지)","그중 1개만 골라 한 줄로 설명하기"],
+     enSteps:["Pull three keywords from the brief","List five ideas from those keywords — no judging","Pick one and explain it in a single line"]},
+    {id:"resume", emoji:"📄",
+     ko:"이력서 손보기", en:"Polish my resume",
+     koSteps:["맨 위 프로필 한 줄만 다시 쓰기","최근 경력 1개에 숫자 넣기 (3건 → 30건)","사진·연락처 오타만 확인하기"],
+     enSteps:["Rewrite just the top profile line","Add a number to one recent role (3 → 30)","Check only the photo and contact details"]},
+    {id:"mail", emoji:"📬",
+     ko:"밀린 메일 답장하기", en:"Catch up on email",
+     koSteps:["가장 오래된 메일 1개 열기","한 문단 답장 쓰고 임시저장하기","두 번째 메일에 '확인했습니다' 한 줄 보내기"],
+     enSteps:["Open the oldest unanswered email","Write one paragraph and save as draft","Send a one-line 'noted, thanks' to the next one"]}
+  ];
+
+  var CATEGORIES = [
+    {keys:["청소","정리","방","빨래","설거지","치우","버리","clean","tidy","room","laundry","wash","dishes"],
+     ko:["「{task}」에서 제일 눈에 거슬리는 5가지만 치우기","한 구역(책상·바닥·싱크대)만 닦기","쓰레기 한 봉투 묶어 내놓기"],
+     en:["Clear the 5 most obvious things for 「{task}」","Wipe down just one zone — desk, floor or sink","Bag one load of trash and take it out"]},
+    {keys:["글","블로그","작성","포스트","카피","문구","원고","write","blog","post","copy","draft"],
+     ko:["「{task}」의 제목 1개만 정하기","첫 문단 3줄 쓰기 (고치지 않기)","사진·링크 넣을 자리만 표시하고 저장"],
+     en:["Decide on one title for 「{task}」","Write the first three lines without editing","Mark where the photo or link goes, then save"]},
+    {keys:["아이디어","공모전","기획","제안","컨셉","idea","contest","plan","pitch","concept"],
+     ko:["공고·참고자료에서 키워드 3개 뽑기","「{task}」 아이디어 5개 받아 적기","1개 골라 한 줄로 설명하기"],
+     en:["Pull three keywords from the brief","Jot five ideas for 「{task}」","Pick one and explain it in one line"]},
+    {keys:["이력서","자소서","포트폴리오","면접","경력","resume","cv","portfolio","interview"],
+     ko:["「{task}」의 프로필 한 줄만 다시 쓰기","경력 1개에 숫자 붙이기","오타·연락처만 훑기"],
+     en:["Rewrite one profile line for 「{task}」","Add a number to one role","Skim only for typos and contact details"]},
+    {keys:["메일","답장","회신","연락","카톡","문자","mail","email","reply","message","text"],
+     ko:["가장 오래된 「{task}」 1개 열기","한 문단만 쓰고 임시저장","두 번째 메일에 짧게 답하기"],
+     en:["Open the oldest item in 「{task}」","Write one paragraph and save it","Send a short reply to the next one"]},
+    {keys:["공부","시험","과제","책","강의","영어","자격증","study","exam","homework","read","lecture","test"],
+     ko:["「{task}」에서 1개만 고르기","첫 페이지 읽고 핵심 3줄 적기","문제 3개만 풀어보기"],
+     en:["Pick just one item from 「{task}」","Read the first page and note three key lines","Solve three questions only"]},
+    {keys:["운동","헬스","산책","스트레칭","달리기","요가","workout","exercise","walk","run","stretch","gym"],
+     ko:["운동복(또는 신발) 입고 서 있기","스트레칭 1분만 하기","10개만 하거나 1층까지 걷기"],
+     en:["Put on shoes or workout clothes and stand up","Stretch for one minute","Do 10 reps or walk to the end of the street"]},
+    {keys:["세금","신고","청구","정산","가계부","보험","카드","대출","tax","bill","claim","budget","insurance","loan"],
+     ko:["「{task}」에 필요한 서류 1개만 찾기","첫 화면 1단계만 입력하기","오늘 할 일 하나를 메모에 남기기"],
+     en:["Find just one document 「{task}」 needs","Fill in only the first step of the form","Write down one action for today"]},
+    {keys:["전화","예약","문의","상담","병원","call","book","appointment","ask","clinic"],
+     ko:["연락할 번호와 할 말 한 줄 적기","전화해 첫 문장만 말하기","결과 한 줄 메모하고 일정에 적기"],
+     en:["Write the number and your first sentence","Make the call and say just that sentence","Note the result in one line on your calendar"]},
+    {keys:["발표","ppt","보고서","프로젝트","회의","자료","presentation","report","project","meeting","slide"],
+     ko:["「{task}」의 목차 3줄만 잡기","슬라이드(또는 첫 장) 1개만 채우기","필요한 자료 1개만 링크 걸기"],
+     en:["Outline three lines for 「{task}」","Fill in just one slide or page","Link one supporting source"]}
+  ];
+
+  var I18N = {
+    ko:{
+      brand:"딱 5분", brandSub:"미루기 탈출 실행기",
+      kicker:"로그인 없음 · 5분이면 끝",
+      hero1:"일단,", hero2:"5분만.",
+      heroSub:"할 일이 막막할 때는 <b>첫 5분</b>이 제일 어렵습니다. 막막한 일을 <b>1분 + 2분 + 2분</b>으로 쪼개 드릴게요. 타이머만 누르면 시작됩니다.",
+      qLabel:"지금 손대기 싫은 일이 뭐예요?",
+      taskPlaceholder:"예: 방 청소하기, 밀린 메일 답장",
+      splitBtn:"5분으로 쪼개기",
+      presetLabel:"한 번 누르면 바로 시작",
+      stepsSub:"1분 · 2분 · 2분, 이 순서대로만 하면 됩니다",
+      stepsTip:"1분과 3분에 타이머가 알아서 체크해 줍니다. 직접 눌러도 돼요.",
+      timerLabel:"5분 타이머",
+      nowLabel:"지금 할 일",
+      nowIdle:"시작을 누르면 타이머가 돌아갑니다",
+      start:"시작", pause:"일시정지", resume:"계속", reset:"리셋",
+      sound:"완료 알림음", soundHint:"단계마다 짧게 울려요",
+      statCountLab:"누적 5분 돌파", statMinLab:"총 돌파 시간(분)", statTodayLab:"오늘 돌파",
+      privacy:"기록은 이 브라우저에만 저장됩니다. 서버로 보내지 않아요.",
+      footer:"선봄 AI 박람회 2026 출품작 · 5분만 하면 나머지는 알아서 굴러갑니다",
+      streakLab:"누적", streakUnit:"회",
+      celTitle:"5분 돌파!",
+      celEarlyTitle:"3단계 완료!",
+      celEarlyBody:"타이머는 아직 <b>{time}</b> 남았지만, 오늘 할 일은 다 끝냈습니다.",
+      celBody:"오늘 <b>{today}번째</b> · 누적 <b>{count}번</b> — 미뤄 둔 일에 손을 댔습니다.",
+      again:"한 번 더 (5분)", close:"닫기",
+      emptyTask:"할 일을 먼저 한 줄 적어 주세요",
+      taskTitle:"직접 입력",
+      stepDone:"{n}단계 완료",
+      allDone:"3단계 모두 완료!",
+      minute:"{n}분",
+      unit:"건",
+      tick60:"1단계 완료 — 2단계로",
+      tick180:"2단계 완료 — 마지막 2분",
+      complete:"5분 완료! 미루던 일에 손을 댔습니다.",
+      taskAria:"할 일",
+      noSteps:"단계를 만들지 못했어요. 다른 말로 적어 주세요.",
+      ofTotal:"{done}/{total}"
+    },
+    en:{
+      brand:"Just 5 Min", brandSub:"procrastination escape kit",
+      kicker:"No login · done in 5 minutes",
+      hero1:"Just", hero2:"5 minutes.",
+      heroSub:"The hardest part is the <b>first five minutes</b>. We split the dreaded task into <b>1 + 2 + 2 minutes</b>. Press start and go.",
+      qLabel:"What are you avoiding right now?",
+      taskPlaceholder:"e.g. clean my room, reply to emails",
+      splitBtn:"Split into 5 min",
+      presetLabel:"One tap and you're off",
+      stepsSub:"1 min · 2 min · 2 min — just follow the order",
+      stepsTip:"The timer ticks steps off at 1 and 3 minutes. You can tap them yourself too.",
+      timerLabel:"5-minute timer",
+      nowLabel:"Right now",
+      nowIdle:"Press start and the timer will run",
+      start:"Start", pause:"Pause", resume:"Resume", reset:"Reset",
+      sound:"Completion chime", soundHint:"A short beep at each step",
+      statCountLab:"5-min breakthroughs", statMinLab:"Total minutes", statTodayLab:"Today",
+      privacy:"Your record stays in this browser. Nothing is sent to a server.",
+      footer:"Made for the 2026 SEONBOM AI Expo · five minutes and the rest takes care of itself",
+      streakLab:"Total", streakUnit:"",
+      celTitle:"Five minutes done!",
+      celEarlyTitle:"All three steps done!",
+      celEarlyBody:"<b>{time}</b> left on the timer, but you cleared the task for today.",
+      celBody:"<b>#{today}</b> today · <b>{count}</b> all-time — you touched the thing you were avoiding.",
+      again:"One more (5 min)", close:"Close",
+      emptyTask:"Type the task in one line first",
+      customTitle:"Your task",
+      stepDone:"Step {n} done",
+      allDone:"All three steps done!",
+      minute:"{n} min",
+      unit:"",
+      tick60:"Step 1 done — on to step 2",
+      tick180:"Step 2 done — last 2 minutes",
+      complete:"Five minutes done. You started.",
+      taskAria:"Task",
+      noSteps:"Couldn't build steps. Try different wording.",
+      ofTotal:"{done}/{total}"
+    }
+  };
+
+  var lang = localStorage.getItem(STORE_LANG) === "en" ? "en" : "ko";
+  var L = I18N[lang];
+
+  function $(id){ return document.getElementById(id); }
+  function t(k){ return L[k]; }
+  function fmt(s, map){ return String(s).replace(/\{(\w+)\}/g, function(m, k){ return (k in map) ? map[k] : m; }); }
+  function tr(s){ return s.replace(/\{task\}/g, currentTask || ""); }
+
+  /* ---------------- state ---------------- */
+  var currentTask = "";
+  var currentSteps = [];
+  var taskMeta = {raw:"", presetId:"", emoji:""};
+  var doneFlags = [false, false, false];
+  var running = false, finished = false;
+  var remain = TOTAL, endAt = 0, rafId = null, lastSec = null;
+  var soundOn = localStorage.getItem(STORE_SOUND) !== "off";
+  var actx = null;
+
+  var stats = loadStats();
+
+  function loadStats(){
+    var s = {count:0, totalMin:0, day:"", today:0};
+    try {
+      var raw = JSON.parse(localStorage.getItem(STORE_STATS) || "{}");
+      if (raw && typeof raw === "object"){
+        s.count = Math.max(0, parseInt(raw.count, 10) || 0);
+        s.totalMin = Math.max(0, parseInt(raw.totalMin, 10) || 0);
+        s.day = typeof raw.day === "string" ? raw.day : "";
+        s.today = Math.max(0, parseInt(raw.today, 10) || 0);
+      }
+    } catch(e){}
+    var todayKey = new Date().toDateString();
+    if (s.day !== todayKey){ s.day = todayKey; s.today = 0; }
+    return s;
+  }
+  function saveStats(){
+    try { localStorage.setItem(STORE_STATS, JSON.stringify(stats)); } catch(e){}
+  }
+
+  /* ---------------- render static ---------------- */
+  function renderStatic(){
+    document.documentElement.lang = lang;
+    document.documentElement.setAttribute("data-lang", lang);
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var v = t(el.getAttribute("data-i18n"));
+      if (typeof v === "string") el.innerHTML = v;
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+    });
+    document.querySelectorAll("[data-lang-btn]").forEach(function(b){
+      var on = b.getAttribute("data-lang-btn") === lang;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $("taskInput").setAttribute("aria-label", t("taskAria"));
+    $("startLabel").textContent = running ? t("pause") : (remain < TOTAL ? t("resume") : t("start"));
+    $("streakBadge").setAttribute("title", t("statCountLab"));
+    if (!$("celebrate").classList.contains("show")){
+      $("celTitle").textContent = t("celTitle");
+      $("celBody").innerHTML = fmt(t("celBody"), {today: stats.today, count: stats.count});
+    }
+    renderPresets();
+    renderSteps();
+    renderStats();
+    updateNowStep();
+    if (currentTask) $("doneCount").textContent = fmt(t("ofTotal"), {done: doneFlags.filter(Boolean).length, total: 3});
+  }
+
+  function renderPresets(){
+    var host = $("presets");
+    host.innerHTML = "";
+    PRESETS.forEach(function(p){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.setAttribute("data-preset", p.id);
+      var e = document.createElement("span"); e.className = "e"; e.textContent = p.emoji; e.setAttribute("aria-hidden", "true");
+      var s = document.createElement("span"); s.textContent = lang === "ko" ? p.ko : p.en;
+      b.appendChild(e); b.appendChild(s);
+      b.addEventListener("click", function(){ startTask(lang === "ko" ? p.ko : p.en, lang === "ko" ? p.koSteps : p.enSteps, p.emoji, {raw:"", presetId:p.id, emoji:p.emoji}); });
+      host.appendChild(b);
+    });
+  }
+
+  /* ---------------- step generation ---------------- */
+  function buildSteps(text){
+    var q = String(text || "").toLowerCase();
+    var best = null, bestScore = 0;
+    CATEGORIES.forEach(function(c){
+      var score = 0;
+      c.keys.forEach(function(k){ if (q.indexOf(k.toLowerCase()) !== -1) score += k.length; });
+      if (score > bestScore){ bestScore = score; best = c; }
+    });
+    if (best){
+      return {steps: (lang === "ko" ? best.ko : best.en).slice(), title: text.trim()};
+    }
+    var generic = lang === "ko"
+      ? ["「{task}」에서 1분 안에 할 수 있는 것 하나 고르기","그 하나만 끝내기 (다른 건 보지 않기)","끝난 걸 눈에 보이게 표시하고 다음 하나 정하기"]
+      : ["Pick one thing in 「{task}」 you can do in a minute","Do only that one — ignore everything else","Mark it done where you can see it, then pick the next one"];
+    return {steps: generic, title: text.trim()};
+  }
+
+  /* ---------------- task / steps ---------------- */
+  function startTask(title, steps, emoji, meta){
+    currentTask = title;
+    currentSteps = steps.slice(0, 3);
+    taskMeta = meta || {raw:title, presetId:"", emoji:emoji || ""};
+    doneFlags = [false, false, false];
+    finished = false;
+    stopTimer();
+    remain = TOTAL;
+    lastSec = null;
+    renderSteps();
+    $("taskTitle").textContent = (emoji ? emoji + " " : "") + title;
+    $("work").classList.add("show");
+    $("taskInput").value = "";
+    updateDone();
+    updateRing();
+    updateNowStep();
+    $("startLabel").textContent = t("start");
+    setTimeout(function(){
+      $("work").scrollIntoView({behavior:"smooth", block:"start"});
+    }, 90);
+    try { $("startBtn").focus({preventScroll:true}); } catch(e){}
+  }
+
+  function renderSteps(){
+    var list = $("stepsList");
+    list.innerHTML = "";
+    if (!currentSteps.length) return;
+    currentSteps.forEach(function(text, i){
+      var li = document.createElement("li");
+      li.className = "step";
+      li.setAttribute("data-step", i);
+
+      var no = document.createElement("span"); no.className = "no"; no.textContent = (i + 1);
+
+      var body = document.createElement("div"); body.className = "body";
+      var tx = document.createElement("div"); tx.className = "txt"; tx.textContent = tr(text);
+      var du = document.createElement("span"); du.className = "dur";
+      du.textContent = (i === 0 ? "1" : "2") + " " + (lang === "ko" ? "분" : "min");
+      body.appendChild(tx); body.appendChild(du);
+
+      var chk = document.createElement("button");
+      chk.type = "button"; chk.className = "check";
+      chk.setAttribute("role", "checkbox");
+      chk.setAttribute("aria-checked", "false");
+      chk.setAttribute("aria-label", fmt(t("stepDone"), {n: i + 1}));
+      chk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+      chk.addEventListener("click", function(){ toggleStep(i); });
+
+      li.appendChild(no); li.appendChild(body); li.appendChild(chk);
+      list.appendChild(li);
+    });
+    paintSteps();
+  }
+
+  function paintSteps(){
+    var items = $("stepsList").children;
+    var idx = currentIndex();
+    for (var i = 0; i < items.length; i++){
+      var el = items[i];
+      var done = doneFlags[i];
+      el.classList.toggle("done", !!done);
+      el.classList.toggle("current", !done && i === idx && !finished);
+      var chk = el.querySelector(".check");
+      if (chk) chk.setAttribute("aria-checked", done ? "true" : "false");
+    }
+    updateDone();
+  }
+
+  function currentIndex(){
+    var elapsed = TOTAL - remain;
+    if (finished || elapsed >= 300) return 3;
+    if (elapsed >= 180) return 2;
+    if (elapsed >= 60) return 1;
+    return 0;
+  }
+
+  function toggleStep(i){
+    if (finished) return;
+    doneFlags[i] = !doneFlags[i];
+    paintSteps();
+    updateNowStep();
+    if (doneFlags.every(Boolean) && remain > 1) celebrate(false);
+  }
+
+  function updateDone(){
+    var n = doneFlags.filter(Boolean).length;
+    $("doneCount").textContent = fmt(t("ofTotal"), {done:n, total:3});
+  }
+
+  function updateNowStep(){
+    var stepEl = $("nowText");
+    if (!currentSteps.length){ stepEl.textContent = t("nowIdle"); return; }
+    if (finished || doneFlags.every(Boolean)){ stepEl.textContent = t("allDone"); return; }
+    var i = doneFlags.indexOf(false);
+    if (i < 0) i = 2;
+    stepEl.textContent = tr(currentSteps[i] || "");
+  }
+
+  /* ---------------- timer ---------------- */
+  var CIRC = 2 * Math.PI * 100;
+
+  function updateRing(){
+    var prog = Math.min(1, Math.max(0, (TOTAL - remain) / TOTAL));
+    var ring = $("ringProg");
+    ring.style.strokeDasharray = CIRC.toFixed(2);
+    ring.style.strokeDashoffset = (CIRC * (1 - prog)).toFixed(2);
+    var secs = Math.max(0, Math.ceil(remain - 0.0001));
+    var m = Math.floor(secs / 60), s = secs % 60;
+    $("timeText").textContent = m + ":" + (s < 10 ? "0" + s : s);
+    $("timeText").classList.toggle("finished", finished);
+  }
+
+  function startTimer(){
+    if (!currentSteps.length){ $("taskRow").classList.add("shake"); $("taskInput").focus(); setTimeout(function(){ $("taskRow").classList.remove("shake"); }, 450); return; }
+    ensureAudio();
+    if (finished){ resetTimer(true); }
+    running = true;
+    endAt = Date.now() + remain * 1000;
+    $("startLabel").textContent = t("pause");
+    $("startBtn").setAttribute("aria-label", t("pause"));
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  }
+
+  function pauseTimer(){
+    if (!running) return;
+    remain = Math.max(0, (endAt - Date.now()) / 1000);
+    running = false;
+    if (rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    $("startLabel").textContent = t("resume");
+    updateRing();
+  }
+
+  function stopTimer(){
+    running = false;
+    if (rafId){ cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  function resetTimer(fromCelebrate){
+    stopTimer();
+    remain = TOTAL;
+    finished = false;
+    doneFlags = [false, false, false];
+    lastSec = null;
+    $("startLabel").textContent = t("start");
+    $("timeText").classList.remove("finished");
+    paintSteps();
+    updateRing();
+    updateNowStep();
+    if (!fromCelebrate) closeCelebration();
+  }
+
+  function loop(){
+    rafId = null;
+    if (!running) return;
+    remain = Math.max(0, (endAt - Date.now()) / 1000);
+    var elapsed = TOTAL - remain;
+
+    /* step transitions */
+    MARKS.forEach(function(mark, i){
+      if (elapsed >= mark && !doneFlags[i]){
+        doneFlags[i] = true;
+        paintSteps();
+        updateNowStep();
+        if (i < 2) speak(t(i === 0 ? "tick60" : "tick180"));
+      }
+    });
+
+    var secs = Math.ceil(remain);
+    if (secs !== lastSec){
+      if (running && !finished){
+        if (lastSec !== null && secs < lastSec){
+          if (secs === 60 && soundOn) beep(880, 0.09, 0.18);
+          if (secs === 180 && soundOn) beep(760, 0.09, 0.18);
+        }
+      }
+      lastSec = secs;
+      updateRing();
+    }
+
+    if (remain <= 0.001){
+      finishRun();
+      return;
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function finishRun(){
+    stopTimer();
+    remain = 0;
+    doneFlags = [true, true, true];
+    paintSteps();
+    updateRing();
+    updateNowStep();
+    $("startLabel").textContent = t("start");
+    if (soundOn) chime();
+    speak(t("complete"));
+    celebrate(true);
+  }
+
+  /* ---------------- celebration ---------------- */
+  function celebrate(countIt){
+    if ($("celebrate").classList.contains("show")) return;
+    finished = true;
+    stopTimer();
+    doneFlags = [true, true, true];
+    paintSteps();
+    updateRing();
+    updateNowStep();
+    $("startLabel").textContent = t("start");
+
+    if (countIt){
+      stats.count += 1;
+      stats.totalMin += 5;
+      stats.today += 1;
+      saveStats();
+      renderStats();
+      $("celTitle").textContent = t("celTitle");
+      $("celBody").innerHTML = fmt(t("celBody"), {today: stats.today, count: stats.count});
+    } else {
+      $("celTitle").textContent = t("celEarlyTitle");
+      $("celBody").innerHTML = fmt(t("celEarlyBody"), {time: clockText(remain)});
+    }
+    $("celebrate").classList.add("show");
+    document.body.classList.add("locked");
+    launchConfetti();
+    try { $("againBtn").focus({preventScroll:true}); } catch(e){}
+  }
+
+  function clockText(sec){
+    var s = Math.max(0, Math.ceil(sec));
+    return Math.floor(s / 60) + ":" + ((s % 60) < 10 ? "0" : "") + (s % 60);
+  }
+
+  function closeCelebration(){
+    $("celebrate").classList.remove("show");
+    document.body.classList.remove("locked");
+    $("confetti").innerHTML = "";
+  }
+
+  function launchConfetti(){
+    var host = $("confetti");
+    host.innerHTML = "";
+    var colors = ["#FF6B4A","#FF9F1C","#FFD166","#2FB37C","#FF8A3D","#FFC7AE"];
+    for (var i = 0; i < 46; i++){
+      var p = document.createElement("i");
+      p.style.left = (Math.random() * 100) + "%";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+      p.style.setProperty("--rot", (Math.random() * 900 - 450) + "deg");
+      p.style.animationDuration = (1.9 + Math.random() * 1.5) + "s";
+      p.style.animationDelay = (Math.random() * 0.7) + "s";
+      p.style.width = (6 + Math.random() * 6) + "px";
+      p.style.height = (10 + Math.random() * 8) + "px";
+      p.style.opacity = 0.75 + Math.random() * 0.25;
+      host.appendChild(p);
+    }
+    setTimeout(function(){ host.innerHTML = ""; }, 4200);
+  }
+
+  function renderStats(){
+    $("statCount").textContent = stats.count;
+    $("statMin").textContent = stats.totalMin;
+    $("statToday").textContent = stats.today;
+    $("streakCount").textContent = stats.count;
+  }
+
+  /* ---------------- audio ---------------- */
+  function ensureAudio(){
+    try {
+      if (!actx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) actx = new AC();
+      }
+      if (actx && actx.state === "suspended") actx.resume();
+    } catch(e){ actx = null; }
+  }
+  function beep(freq, dur, vol){
+    if (!soundOn || !actx) return;
+    try {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, actx.currentTime);
+      g.gain.linearRampToValueAtTime(vol || 0.16, actx.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur + 0.02);
+    } catch(e){}
+  }
+  function chime(){
+    [660, 880, 1320].forEach(function(f, i){
+      setTimeout(function(){ beep(f, 0.22, 0.2); }, i * 130);
+    });
+  }
+  function speak(msg){
+    var el = $("srStatus");
+    if (el) el.textContent = msg;
+  }
+
+  /* ---------------- init & events ---------------- */
+  function drawTicks(){
+    var g = $("ticks");
+    g.innerHTML = "";
+    [72, 216].forEach(function(deg){
+      var a = deg * Math.PI / 180;
+      var x1 = 120 + 92 * Math.sin(a), y1 = 120 - 92 * Math.cos(a);
+      var x2 = 120 + 108 * Math.sin(a), y2 = 120 - 108 * Math.cos(a);
+      var ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      ln.setAttribute("x1", x1.toFixed(1)); ln.setAttribute("y1", y1.toFixed(1));
+      ln.setAttribute("x2", x2.toFixed(1)); ln.setAttribute("y2", y2.toFixed(1));
+      ln.setAttribute("class", "ringTick");
+      g.appendChild(ln);
+    });
+  }
+
+  function bind(){
+    $("splitBtn").addEventListener("click", function(){
+      var v = $("taskInput").value.trim();
+      if (!v){
+        $("taskRow").classList.add("shake");
+        $("taskInput").focus();
+        speak(t("emptyTask"));
+        setTimeout(function(){ $("taskRow").classList.remove("shake"); }, 450);
+        return;
+      }
+      var built = buildSteps(v);
+      startTask(built.title || v, built.steps, "", {raw:v, presetId:"", emoji:""});
+    });
+    $("taskInput").addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); $("splitBtn").click(); }
+    });
+    $("startBtn").addEventListener("click", function(){
+      if (running) pauseTimer(); else startTimer();
+    });
+    $("resetBtn").addEventListener("click", function(){ resetTimer(false); });
+    $("soundBtn").addEventListener("click", function(){
+      soundOn = !soundOn;
+      this.setAttribute("aria-checked", soundOn ? "true" : "false");
+      localStorage.setItem(STORE_SOUND, soundOn ? "on" : "off");
+      ensureAudio();
+      if (soundOn) beep(880, 0.1, 0.16);
+    });
+    $("againBtn").addEventListener("click", function(){
+      closeCelebration();
+      resetTimer(true);
+      startTimer();
+    });
+    $("closeBtn").addEventListener("click", closeCelebration);
+    $("celBackdrop").addEventListener("click", closeCelebration);
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape") closeCelebration();
+    });
+    document.querySelectorAll("[data-lang-btn]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var next = b.getAttribute("data-lang-btn");
+        if (next === lang) return;
+        lang = next; L = I18N[lang];
+        localStorage.setItem(STORE_LANG, lang);
+        if (currentTask){
+          if (taskMeta.presetId){
+            var preset = PRESETS.filter(function(p){ return p.id === taskMeta.presetId; })[0];
+            if (preset){
+              currentSteps = (lang === "ko" ? preset.koSteps : preset.enSteps).slice();
+              currentTask = lang === "ko" ? preset.ko : preset.en;
+            }
+          } else if (taskMeta.raw){
+            var rebuilt = buildSteps(taskMeta.raw);
+            currentSteps = rebuilt.steps;
+            currentTask = rebuilt.title;
+          }
+        }
+        renderStatic();
+        $("startLabel").textContent = running ? t("pause") : (remain < TOTAL ? t("resume") : t("start"));
+        if (currentTask) $("taskTitle").textContent = (taskMeta.emoji ? taskMeta.emoji + " " : "") + currentTask;
+      });
+    });
+    $("celebrate").addEventListener("keydown", function(e){
+      if (e.key === "Tab"){
+        var f = $("celebrate").querySelectorAll("button");
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+      }
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  renderStatic();
+  drawTicks();
+  updateRing();
+  bind();
+  $("soundBtn").setAttribute("aria-checked", soundOn ? "true" : "false");
+  renderStats();
+
+  /* first-visit friendly hint: prefill nothing, but show the presets */
+})();
+</script>
+</body>
+</html>
